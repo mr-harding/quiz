@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Air NZ & Shotover Jet Quality Quest</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .brand-icon {
+            width: 50px;
+            height: 50px;
+        }
+        .btn {
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        .option-btn.correct {
+            background-color: #22c55e; /* green-500 */
+            border-color: #16a34a; /* green-600 */
+            color: white;
+        }
+        .option-btn.incorrect {
+            background-color: #ef4444; /* red-500 */
+            border-color: #dc2626; /* red-600 */
+            color: white;
+        }
+        .quiz-container {
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-app" class="w-full max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-6 sm:p-8">
+       
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center">
+            <div class="flex justify-center items-center space-x-4 mb-4">
+                 <svg class="brand-icon text-gray-800" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M464 256A208 208 0 1 0 48 256a208 208 0 1 0 416 0zM0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256zm256-96a96 96 0 0 0-96 96c0 4.4-.2 8.8-.7 13.1l-35.6 95.1c-3.3 8.8-12.5 14.9-22.2 14.9s-18.9-6-22.2-14.9l-35.6-95.1C42.2 264.8 42 260.4 42 256a96 96 0 1 1 192 0c0 4.4-.2 8.8-.7 13.1l-35.6 95.1c-3.3 8.8-12.5 14.9-22.2 14.9s-18.9-6-22.2-14.9l-35.6-95.1c-.5-4.3-.7-8.7-.7-13.1a24 24 0 1 1 48 0c0 4.4.2 8.8.7 13.1l11.4 30.5c.6 1.5 2.1 2.4 3.7 2.4s3.1-.9 3.7-2.4l11.4-30.5c.5-4.3.7-8.7.7-13.1a96 96 0 0 0-96-96z"/></svg>
+                 <span class="text-2xl font-bold text-gray-400">+</span>
+                 <svg class="brand-icon text-red-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-2">High-Flyers & Thrill-Rides Quality Quest!</h1>
+            <p class="text-gray-600 mb-8 max-w-md mx-auto">You're a quality expert for NZ's top brands. From Air NZ flights to Shotover Jet thrills, your mission is to ensure excellence. Ready for the challenge?</p>
+            <button id="start-btn" class="btn bg-gray-800 text-white font-bold py-3 px-8 rounded-full text-lg">
+                Start Your Mission
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden quiz-container">
+            <div>
+                <div class="flex justify-between items-center mb-4">
+                    <p class="text-sm text-gray-500">Question <span id="question-number"></span> of <span id="total-questions"></span></p>
+                    <p class="text-sm font-semibold text-gray-800">Score: <span id="score">0</span></p>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+                    <div id="progress-bar" class="bg-teal-500 h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+                <h2 id="question-text" class="text-xl lg:text-2xl font-bold text-gray-800 mb-6 min-h-[120px]"></h2>
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Options will be dynamically inserted here -->
+                </div>
+                <div id="feedback-container" class="mt-6 text-center">
+                    <p id="feedback-text" class="text-lg font-semibold"></p>
+                </div>
+                <div class="mt-6 text-right">
+                    <button id="next-btn" class="btn bg-gray-800 text-white font-bold py-2 px-6 rounded-full hidden">Next &rarr;</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center">
+             <div class="flex justify-center mb-4">
+                 <svg class="brand-icon text-teal-500" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M464 256A208 208 0 1 0 48 256a208 208 0 1 0 416 0zM0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256zm256-96a96 96 0 0 0-96 96c0 4.4-.2 8.8-.7 13.1l-35.6 95.1c-3.3 8.8-12.5 14.9-22.2 14.9s-18.9-6-22.2-14.9l-35.6-95.1C42.2 264.8 42 260.4 42 256a96 96 0 1 1 192 0c0 4.4-.2 8.8-.7 13.1l-35.6 95.1c-3.3 8.8-12.5 14.9-22.2 14.9s-18.9-6-22.2-14.9l-35.6-95.1c-.5-4.3-.7-8.7-.7-13.1a24 24 0 1 1 48 0c0 4.4.2 8.8.7 13.1l11.4 30.5c.6 1.5 2.1 2.4 3.7 2.4s3.1-.9 3.7-2.4l11.4-30.5c.5-4.3.7-8.7.7-13.1a96 96 0 0 0-96-96z"/></svg>
+            </div>
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">Mission Complete!</h2>
+            <p id="result-message" class="text-gray-600 text-lg mb-4"></p>
+            <p class="text-4xl font-bold text-teal-500 mb-8">Your Score: <span id="final-score"></span></p>
+            <button id="restart-btn" class="btn bg-gray-800 text-white font-bold py-3 px-8 rounded-full text-lg">
+                Try Again
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- DOM Elements ---
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const questionNumberEl = document.getElementById('question-number');
+        const totalQuestionsEl = document.getElementById('total-questions');
+        const scoreEl = document.getElementById('score');
+        const progressBar = document.getElementById('progress-bar');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackText = document.getElementById('feedback-text');
+        const finalScoreEl = document.getElementById('final-score');
+        const resultMessageEl = document.getElementById('result-message');
+
+        // --- Quiz Data ---
+        const quizData = [
+            { question: "Before an Air NZ A320 takes off, an engineer checks the pressure of each tyre is exactly 200 psi. What is this?", options: ["Total Quality Management", "Quality Control", "Kaizen", "Quality Circle"], answer: "Quality Control" },
+            { question: "Shotover Jet has a documented training program all new drivers must pass, including 120 hours on the river, before they can take passengers. This overall system is known as:", options: ["Quality Assurance", "Quality Control", "Risk Assessment", "Process Innovation"], answer: "Quality Assurance" },
+            { question: "The Air NZ 'Manaaki' promise means everyone, from baggage handlers to the CEO, is focused on creating a great customer experience. This idea that quality is everyone's job is a core principle of:", options: ["Kaizen", "Six Sigma", "Total Quality Management", "Process Engineering"], answer: "Total Quality Management" },
+            { question: "A group of Air NZ cabin crew voluntarily meet monthly to brainstorm ways to improve in-flight service. They suggested a new way to serve drinks that's faster and reduces spills. This group is a:", options: ["Focus Group", "Management Team", "Quality Circle", "Union Meeting"], answer: "Quality Circle" },
+            { question: "The Air NZ app team changed the process for checking in a bag from four taps to three, making a small but positive improvement for users. This philosophy is called:", options: ["A big project", "Kaizen", "Quality Control", "Product Innovation"], answer: "Kaizen" },
+            { question: "Each morning, a Shotover Jet mechanic checks the torque on every single bolt of the jet boat's engine intake. This daily check is an act of:", options: ["Quality Assurance", "Kaizen", "Quality Control", "TQM"], answer: "Quality Control" },
+            { question: "Air New Zealand's entire aircraft maintenance schedule is designed based on international aviation regulations and manufacturer specs to prevent issues from ever occurring. This proactive framework is:", options: ["Preventative Maintenance", "Quality Assurance", "Daily Checks", "Total Quality Management"], answer: "Quality Assurance" },
+            { question: "The entire Shotover Jet team, from ticket sellers to drivers, has a daily briefing on safety and customer feedback, reinforcing that everyone is responsible for the experience. This is an example of:", options: ["A morning meeting", "Total Quality Management", "Quality Control", "Kaizen"], answer: "Total Quality Management" },
+            { question: "The photography team at Shotover Jet meets weekly to discuss how to get better action shots. They recently suggested a new camera angle which has improved photo quality. This team is a:", options: ["Social Club", "Photography Club", "Management Committee", "Quality Circle"], answer: "Quality Circle" },
+            { question: "After passenger feedback, the Shotover Jet staff slightly redesigned the queuing system to shave 30 seconds off the average wait time. This small, continuous improvement is known as:", options: ["Kaizen", "A quick fix", "Process Innovation", "TQM"], answer: "Kaizen" },
+            { question: "An Air NZ catering staff member checks the temperature of every 10th meal before it's loaded onto the plane to ensure it meets food safety standards. This sampling check is:", options: ["Quality Control", "Quality Assurance", "Kaizen", "TQM"], answer: "Quality Control" },
+            { question: "Shotover Jet is developing a brand new, world-first type of jet boat with a hybrid-electric engine for a quieter ride. Creating a completely new kind of boat is a primary example of:", options: ["Kaizen", "Product Innovation", "Quality Assurance", "TQM"], answer: "Product Innovation" },
+            { question: "Air NZ ground crew have a system where they must follow a specific, documented 50-point checklist before an international flight can depart. This system is part of:", options: ["Quality Assurance", "Quality Control", "A long day", "Kaizen"], answer: "Quality Assurance" },
+            { question: "At Air NZ, a cross-functional team of pilots, engineers, and ground crew meet to find ways to reduce taxiing time on the runway, aiming to improve on-time performance for the whole airline. This belief in shared responsibility for improvement is:", options: ["Total Quality Management", "A Taskforce", "Quality Control", "Process Innovation"], answer: "Total Quality Management" },
+            { question: "A team of Shotover Jet drivers and mechanics meet after work to figure out a way to reduce fuel consumption by 2%. Their small, focused goal is a classic project for a:", options: ["Management Meeting", "Quality Circle", "Safety Committee", "Product Development Team"], answer: "Quality Circle" },
+            { question: "Air NZ introduces a completely new biometric boarding system using facial recognition, eliminating the need for paper or mobile boarding passes. This fundamental change to *how* they operate is:", options: ["Process Innovation", "Quality Assurance", "Kaizen", "Total Quality Management"], answer: "Process Innovation" },
+            { question: "The staff at the Air NZ Koru Lounge in Christchurch notice the coffee machine is slow. They suggest a new layout for the coffee station that improves passenger flow. This is a great example of:", options: ["Interior Design", "Customer Service", "Kaizen", "Quality Control"], answer: "Kaizen" },
+            { question: "Before a Shotover Jet boat is allowed back in the water after a major service, it must pass a rigorous 100-point inspection by a senior engineer. This final inspection is:", options: ["Quality Control", "Quality Assurance", "A waste of time", "Kaizen"], answer: "Quality Control" },
+            { question: "The booking system for Shotover Jet is designed with multiple redundancies and security checks to prevent ticket fraud and ensure customer data is always safe. This preventative design is a form of:", options: ["IT Support", "Quality Assurance", "Data Control", "TQM"], answer: "Quality Assurance" },
+            { question: "Every single life jacket on a Shotover Jet boat is visually inspected for wear and tear by the driver before every trip. This repetitive check is a critical act of:", options: ["Quality Circle", "Quality Control", "Kaizen", "Quality Assurance"], answer: "Quality Control" }
+        ];
+
+        // --- State Variables ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let shuffledQuestions = [];
+
+        // --- Functions ---
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            shuffledQuestions = [...quizData];
+            shuffleArray(shuffledQuestions);
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            scoreEl.textContent = '0';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            questionNumberEl.textContent = currentQuestionIndex + 1;
+            totalQuestionsEl.textContent = shuffledQuestions.length;
+            questionTextEl.textContent = currentQuestion.question;
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option-btn', 'btn', 'w-full', 'p-4', 'text-left', 'bg-gray-100', 'rounded-lg', 'border-2', 'border-gray-200', 'hover:bg-teal-100', 'hover:border-teal-300', 'text-sm', 'md:text-base');
+                button.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(button);
+            });
+           
+            const progressPercentage = ((currentQuestionIndex) / shuffledQuestions.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+        }
+       
+        function resetState() {
+            nextBtn.classList.add('hidden');
+            feedbackContainer.classList.add('hidden');
+            feedbackText.textContent = '';
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.target;
+            const correctAnswer = shuffledQuestions[currentQuestionIndex].answer;
+            progressBar.style.width = `${((currentQuestionIndex + 1) / shuffledQuestions.length) * 100}%`;
+
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                if(button.textContent === correctAnswer) {
+                    button.classList.add('correct');
+                }
+            });
+
+            if (selectedBtn.textContent === correctAnswer) {
+                score++;
+                scoreEl.textContent = score;
+                selectedBtn.classList.add('correct');
+                feedbackText.textContent = "Awesome, that's correct!";
+                feedbackText.classList.remove('text-red-500');
+                feedbackText.classList.add('text-green-500');
+            } else {
+                selectedBtn.classList.add('incorrect');
+                feedbackText.textContent = "Not quite! The correct answer is highlighted.";
+                feedbackText.classList.remove('text-green-500');
+                feedbackText.classList.add('text-red-500');
+            }
+
+            feedbackContainer.classList.remove('hidden');
+
+            if (shuffledQuestions.length > currentQuestionIndex + 1) {
+                nextBtn.classList.remove('hidden');
+            } else {
+                nextBtn.textContent = 'See Results';
+                nextBtn.classList.remove('hidden');
+            }
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            finalScoreEl.textContent = `${score} / ${shuffledQuestions.length}`;
+           
+            let message = '';
+            const percentage = (score / shuffledQuestions.length) * 100;
+            if (percentage === 100) {
+                message = "Perfect score! You're a quality management superstar. Welcome to the team!";
+            } else if (percentage >= 80) {
+                message = "Excellent! You have a brilliant understanding of quality and innovation.";
+            } else if (percentage >= 50) {
+                message = "Great job! You've got a sharp eye for quality. You're a real asset!";
+            } else {
+                message = "Good effort! A little more training and you'll be a quality pro in no time.";
+            }
+            resultMessageEl.textContent = message;
+        }
+
+        function handleNextButton() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < shuffledQuestions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // --- Event Listeners ---
+        startBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', handleNextButton);
+        restartBtn.addEventListener('click', () => {
+            nextBtn.textContent = 'Next →';
+            startQuiz();
+        });
+
+    </script>
+</body>
+</html>
